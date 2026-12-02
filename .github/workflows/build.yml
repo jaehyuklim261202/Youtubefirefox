@@ -7,27 +7,32 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+
     steps:
       - uses: actions/checkout@v4
 
-      - run: unzip -o YouTubeFirefox.zip
+      - name: Extract project
+        run: unzip -o YouTubeFirefox.zip
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
-      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
+          log-accepted-android-sdk-licenses: 'false'
 
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - run: cd YouTubeFirefox && gradle assembleDebug
+      - name: Build APK
+        run: cd YouTubeFirefox && gradle assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: YouTubeFirefox-APK
           path: YouTubeFirefox/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
